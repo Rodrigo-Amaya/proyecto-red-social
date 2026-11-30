@@ -44,6 +44,18 @@
                     return;
                 }
 
+                // url: publicaciones/me
+                if ($id === 'me') {
+                    if (isset($partes[2])) {
+                        noEncontrado();
+                    }
+                    if ($metodo !== 'GET') {
+                        noPermitido();
+                    }
+                    $this->obtenerMisPublicaciones();
+                    return;
+                }
+
                 // url: /publicacion
                 if ($id === null) {
                     match ($metodo) {
@@ -116,6 +128,24 @@
                 respuesta(200, [
                     'success' => true,
                     'mensaje' => 'Feed obtenido correctamente',
+                    'publicaciones' => $publicaciones,
+                    'hay_mas' => $feed['hay_mas'],
+                    'siguiente_cursor' => $ultima ? (int)$ultima['id_publicacion'] : null
+                ]);
+            }
+
+             // Publicaciones del usuario con sesión
+            function obtenerMisPublicaciones(): void {
+                $usuario = usuarioActual(); // 401 sin sesión
+                [$limite, $antesDe] = leerPaginacion();
+
+                $feed = $this->modelo->feed($limite, $antesDe, null, $usuario);
+                $publicaciones = $feed['publicaciones'];
+                $ultima = end($publicaciones);
+
+                respuesta(200, [
+                    'success' => true,
+                    'mensaje' => 'Publicaciones obtenidas correctamente',
                     'publicaciones' => $publicaciones,
                     'hay_mas' => $feed['hay_mas'],
                     'siguiente_cursor' => $ultima ? (int)$ultima['id_publicacion'] : null

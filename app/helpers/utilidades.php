@@ -53,6 +53,25 @@ function validarCampoEntero($campo): int
     return $valor;
 }
 
+// Paginado de publicaciones
+function leerPaginacion(int $limitePorDefecto = 15): array
+{
+    $limite = $limitePorDefecto;
+    if (isset($_GET['limite']) && $_GET['limite'] !== '') {
+        $limite = filter_var($_GET['limite'], FILTER_VALIDATE_INT);
+        if ($limite === false || $limite < 1 || $limite > 50) {
+            respuesta(400, ['success' => false, 'mensaje' => 'El límite debe ser un número entre 1 y 50']);
+        }
+    }
+
+    $antesDe = null;
+    if (isset($_GET['antes_de']) && $_GET['antes_de'] !== '') {
+        $antesDe = validarCampoEntero($_GET['antes_de']);
+    }
+
+    return [$limite, $antesDe];
+}
+
 function validarCamposVacios($campos = []){
     $vacio = true;
     foreach($campos as $campo){

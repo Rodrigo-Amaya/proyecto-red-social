@@ -12,7 +12,7 @@
          * Devolver todas las publicaciones, paginadas y ordenadas desde la más reciente
          * @return array Lista de publicaciones
          */
-        public function feed(int $limite, ?int $antesDe, ?int $idMateria) : array{
+        public function feed(int $limite, ?int $antesDe, ?int $idMateria, ?int $idUsuario = null) : array{
             $sql = "SELECT p.id_publicacion, p.titulo, p.fecha, p.mensaje, p.puntos, p.id_usuario, p.id_materia, p.estado,
 
             u.nombre AS autor,
@@ -43,6 +43,13 @@
             if ($idMateria !== null) {
                 $sql .= " AND p.id_materia = ?";
                 $parametros[] = $idMateria;
+                $tipos .= "i";
+            }
+
+            //filtro por autor (solo lo usa Mi actividad)
+            if ($idUsuario !== null) {
+                $sql .= " AND p.id_usuario = ?";
+                $parametros[] = $idUsuario;
                 $tipos .= "i";
             }
 
@@ -322,6 +329,16 @@
                         m.nombre AS materia,
 
                         pg.fecha_guardado,
+
+                        (SELECT COUNT(*) FROM comentarios c
+                         INNER JOIN usuarios uc ON uc.id_usuario = c.id_usuario
+                         WHERE c.id_publicacion = p.id_publicacion AND c.bloquear = 0 AND uc.bloqueo_usuario = 0) AS total_comentarios,
+
+                        (SELECT a.url_archivo FROM archivos_publicaciones a WHERE a.id_publicacion = p.id_publicacion ORDER BY a.id_archivo ASC LIMIT 1) AS archivo_1,
+
+                        (SELECT a.url_archivo FROM archivos_publicaciones a WHERE a.id_publicacion = p.id_publicacion ORDER BY a.id_archivo ASC LIMIT 1 OFFSET 1) AS archivo_2,
+
+                        (SELECT a.url_archivo FROM archivos_publicaciones a WHERE a.id_publicacion = p.id_publicacion ORDER BY a.id_archivo ASC LIMIT 1 OFFSET 2) AS archivo_3,
 
                         (SELECT COUNT(*)
                         FROM likes_publicacion lp
