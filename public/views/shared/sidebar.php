@@ -1,5 +1,12 @@
 <aside class="sidebar">
-    <a href="index.php?page=inicio" class="app-name">t'ASK</a>
+    <div class="sidebar-cabecera">
+        <a href="index.php?page=inicio" class="app-name" aria-label="t'ASK" title="t'ASK">t'A<span class="app-name-resto">SK</span></a>
+
+        <button type="button" id="sidebar-toggle" class="sidebar-toggle"
+                aria-label="Minimizar barra lateral" aria-expanded="true" title="Minimizar barra lateral">
+            <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+    </div>
 
     <nav class="menu">
         <a href="index.php?page=inicio" class="<?= ($currentPage ?? '') === 'inicio' ? 'active' : '' ?>" aria-label="Inicio" title="Inicio">

@@ -9,6 +9,15 @@ $baseUrl = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title><?= htmlspecialchars($pageTitle ?? 'Red Social Educativa') ?></title>
 
+    <script>
+        // Guardar estado de sidebar
+        try {
+            if (localStorage.getItem('sidebar-minimizada') === '1') {
+                document.documentElement.classList.add('sidebar-min');
+            }
+        } catch (e) {}
+    </script>
+
     <link rel="stylesheet" href="<?= $baseUrl ?>/public/css/global.css">
     <link rel="stylesheet" href="<?= $baseUrl ?>/public/css/inicio.css">
 

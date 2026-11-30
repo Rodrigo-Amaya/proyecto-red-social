@@ -99,9 +99,10 @@
             const img = document.createElement('img');
             img.src = foto;
             img.alt = '';
+            img.dataset.nombre = n.actor || '';
             enlace.appendChild(img);
         } else {
-            enlace.appendChild(crear('span', 'notif-inicial', (n.actor || 'U').charAt(0).toUpperCase()));
+            enlace.appendChild(crear('span', 'notif-inicial', inicialDe(n.actor)));
         }
 
         const cuerpo = crear('div', 'notif-cuerpo');

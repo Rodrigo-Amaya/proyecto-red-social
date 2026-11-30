@@ -137,17 +137,6 @@ async function iniciarFeed(feed) {
         return nodo;
     }
 
-    // Foto del autor, o su inicial si no tiene foto
-    function crearAvatar(url, nombre) {
-        if (url) {
-            const img = crear('img', 'avatar');
-            img.src = url;
-            img.alt = 'Foto de ' + (nombre || 'usuario');
-            return img;
-        }
-        return crear('span', 'avatar avatar-inicial', (nombre || 'U').charAt(0).toUpperCase());
-    }
-
     // Contenedor de publicaciones
     function crearTarjeta(p) {
         const articulo = crear('article', 'publicacion');

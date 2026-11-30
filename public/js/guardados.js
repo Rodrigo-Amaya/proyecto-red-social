@@ -20,16 +20,6 @@ function iniciarGuardados(contenedor) {
         return elemento;
     }
 
-    function crearAvatar(url, nombre) {
-        if (url) {
-            const img = crear('img', 'avatar');
-            img.src = url;
-            img.alt = 'Foto de ' + (nombre || 'usuario');
-            return img;
-        }
-        return crear('span', 'avatar avatar-inicial', (nombre || 'U').charAt(0).toUpperCase());
-    }
-
     function agregarDocumentos(contenedor, documentos) {
         if (!Array.isArray(documentos) || documentos.length === 0) return;
 
