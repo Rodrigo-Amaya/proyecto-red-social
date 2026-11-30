@@ -88,6 +88,8 @@ p {
     display: flex;
     align-items: center;
     justify-content: center;
+    margin: 0;
+    min-width: 0;
     padding: 6px;
     background-color: transparent;
     color: var(--color-subtext);
