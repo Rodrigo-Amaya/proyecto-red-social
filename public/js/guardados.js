@@ -8,6 +8,8 @@ function iniciarGuardados(contenedor) {
     const api = contenedor.dataset.api;
     const vacio = document.getElementById('guardados-vacio');
     const error = document.getElementById('guardados-error');
+    const ICONO_CLIP = '<svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
+    const ICONO_GUARDAR = '<svg class="icono" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
 
     function crear(etiqueta, clase, texto) {
         const elemento = document.createElement(etiqueta);
@@ -18,33 +20,6 @@ function iniciarGuardados(contenedor) {
         }
 
         return elemento;
-    }
-
-    function crearAvatar(url, nombre) {
-        if (url) {
-            const img = crear('img', 'avatar');
-            img.src = url;
-            img.alt = 'Foto de ' + (nombre || 'usuario');
-            return img;
-        }
-        return crear('span', 'avatar avatar-inicial', (nombre || 'U').charAt(0).toUpperCase());
-    }
-
-    function agregarDocumentos(contenedor, documentos) {
-        if (!Array.isArray(documentos) || documentos.length === 0) return;
-
-        const lista = crear('div', 'archivos-publicacion');
-
-        documentos.forEach(documento => {
-            const enlace = crear('a', 'archivo-enlace', documento.nombre_archivo);
-            enlace.href = documento.url_archivo;
-            enlace.target = '_blank';
-            enlace.rel = 'noopener noreferrer';
-
-            lista.appendChild(enlace);
-        });
-
-        contenedor.appendChild(lista);
     }
 
     function crearTarjeta(publicacion) {
@@ -89,21 +64,40 @@ function iniciarGuardados(contenedor) {
             crear('p', '', publicacion.mensaje)
         );
 
-        agregarDocumentos(articulo, publicacion.documentos);
+        // Indicador de archivos adjuntos
+        const totalArchivos = [publicacion.archivo_1, publicacion.archivo_2, publicacion.archivo_3].filter(Boolean).length;
+        if (totalArchivos > 0) {
+            const adjuntos = crear('a', 'publicacion-adjuntos-indicador');
+            adjuntos.href = urlDetalle;
+            adjuntos.innerHTML = ICONO_CLIP; // constante propia, sin datos del servidor
+            adjuntos.appendChild(crear('span', '', totalArchivos === 1 ? '1 archivo adjunto' : totalArchivos + ' archivos adjuntos'));
+            articulo.appendChild(adjuntos);
+        }
 
         const acciones = crear('footer', 'publicacion-acciones');
 
-        const quitar = crear('button', 'btn-quitar-guardado', 'Quitar de guardados');
-        quitar.type = 'button';
+        const total = Number(publicacion.total_comentarios) || 0;
+        const contador = crear('a', 'publicacion-comentarios', total === 1 ? '1 comentario' : total + ' comentarios');
+        contador.href = urlDetalle;
 
+        const responder = crear('button', 'btn-responder', 'Responder');
+        responder.type = 'button';
+        responder.addEventListener('click', () => {
+            window.location.href = urlDetalle;
+        });
+
+        const quitar = crear('button', 'btn-guardar guardada');
+        quitar.type = 'button';
+        quitar.title = 'Quitar de guardados';
+        quitar.setAttribute('aria-label', 'Quitar de guardados');
+        quitar.setAttribute('aria-pressed', 'true');
+        quitar.innerHTML = ICONO_GUARDAR;
         quitar.addEventListener('click', () => {
             quitarGuardado(publicacion.id_publicacion, articulo, quitar);
         });
 
-        const verDetalle = crear('a', 'enlace-detalle', 'Ver detalle');
-        verDetalle.href = urlDetalle;
-
-        acciones.appendChild(verDetalle);
+        acciones.appendChild(contador);
+        acciones.appendChild(responder);
         acciones.appendChild(quitar);
         articulo.appendChild(acciones);
 

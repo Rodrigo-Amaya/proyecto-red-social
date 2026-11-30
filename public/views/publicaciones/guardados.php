@@ -2,9 +2,10 @@
 $usuario = $usuario ?? null;
 ?>
 
-<section class="inicio">
+<section class="guardados">
     <header class="page-header">
-        <h1>Publicaciones guardadas</h1>
+        <h1 class="page-title">Publicaciones guardadas</h1>
+        <?php require __DIR__ . '/../shared/header.php'; ?>
     </header>
 
     <section

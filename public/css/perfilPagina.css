@@ -1,0 +1,360 @@
+/* PERFIL DE USUARIO */
+
+:root {
+    --color-primario: #205C47;
+    --color-secundario: #EFEDE3;
+    --fondo: #EEF1E8;
+    --fondo-secundario: #fff;
+
+    --texto: #253D35;
+    --texto-secundario: #738078;
+    --texto-seleccionado: #0b7433;
+    --texto-blanco: #fff;
+    --texto-etiquetas: #205C47;
+    --fondo-etiquetas: #EAF0E9;
+
+    --color-borde: #67756c;
+    --fondo-inputs: #ffffff;
+    --color-hover: #1a4b3a;
+    --color-pagina: #FFFCF5;
+    --color-sombra-pagina: #D5D1C5;
+
+    --color-error-fondo: #FFC0CB;
+    --color-error-borde: #fc5f79;
+    --color-error-texto: #B20032;
+}
+
+/* HTML */
+.perfil-ambito {
+    font-family: Arial, Helvetica, sans-serif;
+}
+.perfil-titulo {
+    font-size: var(--font-size-body-title);
+    color: var(--color-title);
+    align-self: center;
+}
+.perfil-ambito .perfil-contenido {
+    display: grid; grid-template-columns: 300px 1fr;
+    gap: 10px;
+    position: relative;
+}
+@media (max-width: 1000px){
+    .perfil-ambito .perfil-contenido{
+        grid-template-columns: 1fr;
+    }
+}
+.perfil-ambito form {
+    width: 90%;
+}
+.perfil-ambito i {
+    font-size: x-large;
+    cursor: pointer;
+}
+
+/* PANELES */
+.perfil-ambito #panelDatosBasicos, .perfil-ambito #panelActualizarInfo, .perfil-ambito #panelCambioFoto{
+    background-color: var(--color-primario);
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    padding: 30px 30px 30px 30px;
+    border-radius: 1rem;
+    color: var(--texto-blanco);
+}
+.perfil-ambito #panelDatosBasicos{
+    max-height: fit-content; 
+}
+.perfil-ambito #panelActualizarInfo{
+    background-color: var(--fondo-secundario);
+    color: var(--texto);
+    align-items: center; justify-content: flex-start;
+    height: fit-content;
+}
+
+.perfil-ambito #panelCambioFoto{
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%); z-index: 3;
+}
+.perfil-ambito #opacidad{
+    z-index: 1000;
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100vw; height: 100vmax;
+    background-color: rgba(0, 0, 0, 0.25);
+}
+
+/* IMAGENES */
+.perfil-ambito .foto-inicial {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: var(--color-pagina);
+    color: var(--texto);
+    font-size: 64px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+}
+
+/* INPUTS, BOTONES */
+.perfil-ambito input {
+    all: unset; 
+    padding: 0px 0px 0px 15px;
+    width: 100%;
+}
+
+.perfil-ambito .contenedorInputs {
+    border: var(--color-borde) 1px solid; border-radius: 0.4rem;
+    background-color: var(--fondo-inputs);
+    height: 50px; width: calc(100% - 15px);
+    color: var(--texto);
+    padding-right: 15px;
+    display: flex; justify-content: space-between; align-items: center;
+    margin: 5px 0 20px 0;
+}
+.perfil-ambito select {
+    all: unset; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
+
+    border: var(--color-borde) 1px solid; border-radius: 0.4rem;
+    background-color: var(--fondo-inputs);
+    height: 50px; width: calc(100% - 15px);
+    color: var(--texto);
+    padding: 0px 0px 0px 15px;
+    font-size: large;
+}
+
+.perfil-ambito button {
+    all: unset;
+    font-size: medium;
+    margin: 10px 0 30px 0;
+    display: flex; justify-content: center; align-items: center;
+    background-color: var(--color-secundario);
+    color: var(--texto);
+    min-width: 100%; padding: 15px 0px 15px 0px;font-weight: bold;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+}
+.perfil-ambito button:hover{
+    background-color: var(--color-pagina);
+}
+
+.perfil-ambito #btnRegresar{
+    background-color: var(--color-primario);
+    color: var(--texto-blanco);
+}
+.perfil-ambito #btnRegresar:hover{
+    background-color: var(--color-hover);
+}
+
+.perfil-ambito #panelActualizarInfo button{
+    background-color: var(--color-primario);
+    color: var(--texto-blanco);
+}
+.perfil-ambito #panelActualizarInfo button:hover{
+    background-color: var(--color-hover);
+}
+.perfil-ambito #botonSalir {
+    min-width: 50px; max-height: 50px;
+    border-radius: 100%;
+    align-self: flex-end;
+}
+
+.perfil-ambito #panelDatosBasicos img{
+    border-radius: 100%;
+    background-color: var(--color-secundario);
+}
+
+.perfil-ambito #nivelEstudio{
+    width: calc(100% - 18px);
+}
+
+/* TEXTOS */
+.perfil-ambito p {
+    margin: 0 0 20px 0;
+}
+
+.perfil-ambito #profesor{
+    margin-top: 20px;
+    color: var(--texto);
+    cursor: pointer;
+    font-size: 20px;
+    display: flex; justify-content: center; align-items: center;
+}
+.perfil-ambito #profesor:hover{
+    text-decoration: underline;
+}
+.perfil-ambito h2{
+    margin: 0 0 5px 0;
+}
+
+.perfil-ambito #rol{
+    background-color: var(--fondo-etiquetas);
+    color: var(--texto-etiquetas);
+    padding: 5px 15px 5px 15px;
+    border-radius: 1rem;
+}
+
+/* FOTO */
+.perfil-ambito #panelCambioFoto {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 400px;
+    padding: 35px 30px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    z-index: 1001;
+    box-sizing: border-box;
+}
+
+.perfil-ambito #botonSalir {
+    position: absolute;
+    top: 12px;
+    right: 15px;
+    border: none;
+    background: transparent;
+    color: #777;
+    font-size: 25px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.perfil-ambito #botonSalir:hover {
+    color: #205C47;
+    transform: scale(1.1);
+}
+
+.perfil-ambito #formFotoPerfil {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.perfil-ambito #formFotoPerfil h2 {
+    font-size: 21px;
+    color: #205C47;
+    margin: 5px 0 8px;
+}
+
+.perfil-ambito #formFotoPerfil p {
+    color: #777;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.perfil-ambito #imagenPerfil {
+    display: none;
+}
+
+.perfil-ambito .selectorImagen {
+    width: 100%;
+    padding: 18px 10px;
+    border: 2px dashed #A8BCAF;
+    border-radius: 12px;
+    color: #205C47;
+    background: #F7F9F5;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: 0.2s;
+}
+
+.perfil-ambito .selectorImagen i {
+    font-size: 25px;
+    vertical-align: middle;
+    margin-right: 5px;
+}
+
+.perfil-ambito .selectorImagen:hover {
+    background: #EEF1E8;
+    border-color: #205C47;
+}
+
+.perfil-ambito #nombreArchivo {
+    font-size: 12px;
+    color: black;
+    margin: 12px 0 20px;
+    overflow-wrap: anywhere;
+}
+
+.perfil-ambito #btnSubirFoto {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 9px;
+    background: #205C47;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.perfil-ambito #btnSubirFoto:hover {
+    background: #174735;
+}
+
+@media (max-width: 480px) {
+    .perfil-ambito #panelCambioFoto {
+        padding: 30px 20px;
+    }
+}
+
+/* PROFESOR Y ADMINISTRADOR */
+.perfil-ambito #datosProfesor {
+    margin-top: 20px;
+    text-align: center;
+}
+.perfil-ambito #datosProfesor p {
+    margin: 0 0 12px 0;
+}
+.perfil-ambito #datosProfesor span {
+    display: block;
+    font-size: 13px;
+    opacity: 0.75;
+}
+
+.perfil-ambito .contenedorBoton {
+    width: 90%;
+}
+.perfil-ambito #botonSolicitudes {
+    background-color: var(--color-primario);
+    color: var(--texto-blanco);
+    margin-bottom: 5px;
+    width: calc(100% + 30px);
+}
+.perfil-ambito #botonSolicitudes:hover {
+    background-color: var(--color-hover);
+}
+.perfil-ambito #botonGestionUsuarios{
+    border: solid 2px var(--color-borde);
+    width: calc(100% + 30px);
+}
+.perfil-ambito #botonGestionUsuarios:hover{
+    background-color: var(--color-pagina);
+}
+
+/* AVISOS */
+.perfil-ambito .aviso {
+    font-size: 14px;
+    margin: 0 0 10px 0;
+}
+.perfil-ambito .aviso-error {
+    color: var(--color-error-texto);
+}
+.perfil-ambito .aviso-ok {
+    color: var(--texto-etiquetas);
+}

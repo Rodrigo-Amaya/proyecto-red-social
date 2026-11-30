@@ -46,10 +46,10 @@ try {
         return;
     }
 
-    // publicaciones/{id}/comentario[/{idComentario}]
+    // publicaciones/{id}/comentario[/{idComentario}] | publicaciones/mis-comentarios
     if (
         $recurso === 'publicaciones' &&
-        ($partes[2] ?? null) === 'comentario'
+        (($partes[2] ?? null) === 'comentario' || ($partes[1] ?? null) === 'mis-comentarios')
     ) {
         $controlador = new comentarioController(
             new comentario($conn)

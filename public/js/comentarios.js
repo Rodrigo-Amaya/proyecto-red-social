@@ -64,16 +64,6 @@
         return fecha.toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' });
     }
 
-    function crearAvatar(url, nombre) {
-        if (url) {
-            const img = crear('img', 'avatar');
-            img.src = url;
-            img.alt = 'Foto de ' + (nombre || 'usuario');
-            return img;
-        }
-        return crear('span', 'avatar avatar-inicial', (nombre || 'U').charAt(0).toUpperCase());
-    }
-
     // ---------- Estados de la página ----------
 
     function mostrarError(mensaje) {

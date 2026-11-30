@@ -12,6 +12,18 @@
         {
             $idPublicacion = $partes[1] ?? null;
 
+            // URL: /publicaciones/mis-comentarios
+            if ($idPublicacion === 'mis-comentarios') {
+                if (isset($partes[2])) {
+                    noEncontrado();
+                }
+                if ($metodo !== 'GET') {
+                    noPermitido();
+                }
+                $this->obtenerMisComentarios();
+                return;
+            }
+
             // URL: /publicaciones/{idPublicacion}/comentario
             if ($idPublicacion === null) {
                 noEncontrado();
@@ -124,6 +136,25 @@
                 'success'     => true,
                 'mensaje'     => 'Comentarios obtenidos correctamente',
                 'comentarios' => $resultado ?: []
+            ]);
+        }
+
+        // Comentarios del usuario con sesión, paginados (más reciente primero)
+        public function obtenerMisComentarios(): void
+        {
+            $usuario = usuarioActual(); // 401 sin sesión: el id nunca viene del cliente
+            [$limite, $antesDe] = leerPaginacion();
+
+            $resultado   = $this->modelo->comentariosPorUsuario($usuario, $limite, $antesDe);
+            $comentarios = $resultado['comentarios'];
+            $ultimo      = end($comentarios);
+
+            respuesta(200, [
+                'success'          => true,
+                'mensaje'          => 'Comentarios obtenidos correctamente',
+                'comentarios'      => $comentarios,
+                'hay_mas'          => $resultado['hay_mas'],
+                'siguiente_cursor' => $ultimo ? (int)$ultimo['id_comentario'] : null
             ]);
         }
 

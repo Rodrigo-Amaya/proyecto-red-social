@@ -63,9 +63,9 @@ $pages = [
         'view'  => '/public/views/auth/ingresoCorreo.php',
         'protegida' => false
     ],
-    'mis-tareas' => [
-        'title' => 'Mis Tareas',
-        'view'  => '/public/views/publicaciones/misTareas.php',
+    'mi-actividad' => [
+        'title' => 'Mi actividad',
+        'view'  => '/public/views/publicaciones/miActividad.php',
         'protegida' => true
     ],
     'guardados' => [
@@ -119,10 +119,7 @@ if (!empty($pages[$page]['admin']) && ($usuario['id_rol'] ?? 0) !== ROL_ADMIN) {
     header('Location: index.php?page=inicio');
     exit;
 }
-if (isset($_GET['debug'])) {
-    var_dump($page, $usuario['id_rol'] ?? null, ROL_ADMIN, is_file(__DIR__ . $pages[$page]['view']));
-    exit;
-}
+
 // Ya hay sesion cerrar login
 if ($page === 'login' && $usuario !== null) {
     header('Location: index.php?page=' . urlencode($volver));

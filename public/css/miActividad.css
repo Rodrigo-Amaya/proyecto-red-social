@@ -1,0 +1,82 @@
+/* MI ACTIVIDAD */
+
+/* Insignia de estado de la publicación */
+.publicacion-estado {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background-color: var(--color-bg-secondary);
+    color: var(--color-subtext);
+    font-size: var(--font-size-note);
+    font-weight: var(--font-weight-semibold);
+    white-space: nowrap;
+}
+
+.publicacion-estado.resuelta {
+    background-color: var(--color-button);
+    color: var(--color-bg-links);
+}
+
+/* Comentarios: publicación donde se comentó */
+.actividad-contexto {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.actividad-contexto-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.actividad-contexto-info small {
+    color: var(--color-subtext);
+    font-size: var(--font-size-note);
+}
+
+.actividad-contexto-titulo {
+    color: var(--color-title);
+    font-size: var(--font-size-nav);
+    font-weight: var(--font-weight-semibold);
+    overflow-wrap: anywhere;
+}
+
+/* Comentarios: el comentario en sí */
+.actividad-comentario {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 15px;
+    background-color: var(--color-bg-secondary);
+    border-radius: 9px;
+    overflow-wrap: anywhere;
+}
+
+.actividad-respuesta-a {
+    color: var(--color-subtext);
+    font-size: var(--font-size-note);
+}
+
+.actividad-comentario-titulo {
+    color: var(--color-title);
+    font-weight: var(--font-weight-semibold);
+}
+
+.actividad-fecha {
+    display: block;
+    margin-top: 4px;
+    color: var(--color-subtext);
+    font-size: var(--font-size-note);
+}
+
+@media (max-width: 768px) {
+    .actividad-contexto {
+        flex-direction: column;
+    }
+}

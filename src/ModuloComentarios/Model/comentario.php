@@ -538,6 +538,65 @@
         }
 
         //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //========== MI ACTIVIDAD ==========
+        /**
+         * Filtrar comentarios visibles hechos por el usuario
+         * @return array ['comentarios' => [...], 'hay_mas' => bool]
+         */
+        public function comentariosPorUsuario(int $idUsuario, int $limite, ?int $antesDe): array
+        {
+            $sql = "SELECT c.id_comentario, c.titulo, c.fecha, c.mensaje,
+                           c.id_publicacion, c.id_comentario_padre,
+
+                           p.titulo AS titulo_publicacion,
+                           m.nombre AS materia,
+                           up.nombre AS autor_publicacion,
+                           ucp.nombre AS respuesta_a
+
+                    FROM comentarios c
+                    INNER JOIN publicaciones p ON p.id_publicacion = c.id_publicacion
+                    INNER JOIN usuarios up ON up.id_usuario = p.id_usuario
+                    INNER JOIN materias m ON m.id_materia = p.id_materia
+                    LEFT JOIN comentarios cp ON cp.id_comentario = c.id_comentario_padre AND cp.bloquear = 0
+                    LEFT JOIN usuarios ucp ON ucp.id_usuario = cp.id_usuario AND ucp.bloqueo_usuario = 0
+
+                    WHERE c.id_usuario = ?
+                      AND c.bloquear = 0
+                      AND p.bloquear = 0
+                      AND up.bloqueo_usuario = 0";
+
+            $parametros = [$idUsuario];
+            $tipos = "i";
+
+            // Cursor: Paginar desde el ultimo comentario
+            if ($antesDe !== null) {
+                $sql .= " AND c.id_comentario < ?";
+                $parametros[] = $antesDe;
+                $tipos .= "i";
+            }
+
+            $sql .= " ORDER BY c.id_comentario DESC LIMIT ?";
+            $parametros[] = $limite + 1; 
+            $tipos .= "i";
+
+            $stmt = $this->conn->prepare($sql);
+            if ($stmt === false) {
+                throw new RuntimeException($this->conn->error);
+            }
+            $stmt->bind_param($tipos, ...$parametros);
+            $stmt->execute();
+            $filas = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+            $stmt->close();
+
+            $hayMas = count($filas) > $limite;
+            if ($hayMas) {
+                $filas = array_slice($filas, 0, $limite);
+            }
+
+            return ['comentarios' => $filas, 'hay_mas' => $hayMas];
+        }
+
+        //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
         //========== LIKES ==========
         // 0 = ok | 1 = comentario no encontrado o bloqueado | 2 = usuario no encontrado o bloqueado | 3 = ya habia dado like
         public function darLike(int $idComentario, int $idPublicacion, int $usuario): int {

@@ -53,8 +53,24 @@ p {
 .sidebar {
     width: 220px;
     flex-shrink: 0;
+    box-sizing: border-box;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
     padding: 25px 18px;
     border-right: 1px solid var(--color-border);
+    transition: width 0.2s ease, padding 0.2s ease;
+}
+
+.sidebar-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 35px;
 }
 
 .app-name {
@@ -64,7 +80,30 @@ p {
     font-size: var(--font-size-title);
     color: var(--color-title);
     font-weight: var(--font-weight-bold);
-    margin-bottom: 35px;
+    white-space: nowrap;
+}
+
+.sidebar-toggle {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    min-width: 0;
+    padding: 6px;
+    background-color: transparent;
+    color: var(--color-subtext);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+}
+
+.sidebar-toggle:hover {
+    background-color: var(--color-bg-links);
+    color: var(--color-button);
+}
+
+.sidebar-toggle .icono {
+    transition: transform 0.2s ease;
 }
 
 .menu {
@@ -105,6 +144,38 @@ p {
     background-color: var(--color-bg-secondary);
 }
 
+/* SIDEBAR MINIMIZADA (en escritorio) */
+@media (min-width: 769px) {
+    html.sidebar-min .sidebar {
+        width: 72px;
+        padding: 25px 10px;
+    }
+
+    html.sidebar-min .sidebar-cabecera {
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    html.sidebar-min .app-name {
+        font-size: 22px;
+    }
+
+    html.sidebar-min .app-name-resto,
+    html.sidebar-min .menu a span,
+    html.sidebar-min .sidebar-info {
+        display: none;
+    }
+
+    html.sidebar-min .menu a {
+        justify-content: center;
+        padding: 14px 0;
+    }
+
+    html.sidebar-min .sidebar-toggle .icono {
+        transform: rotate(180deg);
+    }
+}
+
 /* SIDEBAR EN MOVIL (BOTTOM)*/
 @media (max-width: 768px) {
     .sidebar {
@@ -118,9 +189,15 @@ p {
         padding: 0 0 env(safe-area-inset-bottom, 0px);
         border-right: none;
         border-top: 1px solid var(--color-border);
+        top: auto;
+        align-self: auto;
+        height: auto;
+        overflow: visible;
+        transition: none;
     }
 
     .app-name,
+    .sidebar-cabecera,
     .sidebar-info,
     .menu a span {
         display: none;

@@ -9,6 +9,15 @@ $baseUrl = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title><?= htmlspecialchars($pageTitle ?? 'Red Social Educativa') ?></title>
 
+    <script>
+        // Guardar estado de sidebar
+        try {
+            if (localStorage.getItem('sidebar-minimizada') === '1') {
+                document.documentElement.classList.add('sidebar-min');
+            }
+        } catch (e) {}
+    </script>
+
     <link rel="stylesheet" href="<?= $baseUrl ?>/public/css/global.css">
     <link rel="stylesheet" href="<?= $baseUrl ?>/public/css/inicio.css">
 
@@ -16,8 +25,17 @@ $baseUrl = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
         <link rel="stylesheet" href="<?= $baseUrl ?>/public/css/publicacion.css">
     <?php endif; ?>
 
-    <?php if ($currentPage === 'guardados'): ?>
+    <?php if (in_array($currentPage, ['guardados', 'mi-actividad'], true)): ?>
         <link rel="stylesheet" href="<?= $baseUrl ?>/public/css/guardados.css">
+    <?php endif; ?>
+
+    <?php if ($currentPage === 'mi-actividad'): ?>
+        <link rel="stylesheet" href="<?= $baseUrl ?>/public/css/miActividad.css">
+    <?php endif; ?>
+
+    <?php if ($currentPage === 'perfil'): ?>
+        <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="<?= $baseUrl ?>/public/css/perfilPagina.css">
     <?php endif; ?>
 </head>
 <body>
@@ -39,6 +57,8 @@ $baseUrl = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
         <script src="<?= $baseUrl ?>/public/js/inicio.js"></script>
     <?php elseif ($currentPage === 'guardados'): ?>
         <script src="<?= $baseUrl ?>/public/js/guardados.js"></script>
+    <?php elseif ($currentPage === 'mi-actividad'): ?>
+        <script src="<?= $baseUrl ?>/public/js/miActividad.js"></script>
     <?php endif; ?>
 
     <?php if ($currentPage === 'publicacion'): ?>
