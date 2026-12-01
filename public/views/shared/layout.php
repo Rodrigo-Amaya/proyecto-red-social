@@ -37,6 +37,10 @@ $baseUrl = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
         <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
         <link rel="stylesheet" href="<?= $baseUrl ?>/public/css/perfilPagina.css">
     <?php endif; ?>
+
+    <?php if ($currentPage === 'aplicacion-profesor'): ?>
+        <link rel="stylesheet" href="<?= $baseUrl ?>/public/css/aplicacionProfesor.css">
+    <?php endif; ?>
 </head>
 <body>
     <?php if (!in_array($currentPage, ['login'], true)): ?>
@@ -59,6 +63,8 @@ $baseUrl = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
         <script src="<?= $baseUrl ?>/public/js/guardados.js"></script>
     <?php elseif ($currentPage === 'mi-actividad'): ?>
         <script src="<?= $baseUrl ?>/public/js/miActividad.js"></script>
+    <?php elseif ($currentPage === 'aplicacion-profesor'): ?>
+        <script src="<?= $baseUrl ?>/public/js/AplicacionProfesor.js"></script>
     <?php endif; ?>
 
     <?php if ($currentPage === 'publicacion'): ?>

@@ -1,36 +1,24 @@
 <?php
-
-    //Solo pueden aplicar usuarios con sesión iniciada
-    if (!isset($_SESSION['id_usuario'])) {
-        header('Location: /public/views/auth/authPage.php');
-        exit;
-    }
-
-    ob_start();
+$usuario = $usuario ?? null;
 ?>
 
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="<?= $baseUrl ?>/public/css/auth.css">
-    <link rel="stylesheet" href="<?= $baseUrl ?>/public/css/aplicacionProfesor.css">
-    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
-    <title>Aplicar como profesor</title>
-</head>
-<body>
+<section class="aplicacion-profesor" id="aplicacion-profesor"
+         data-api="<?= htmlspecialchars($baseUrl) ?>/api">
+    <header class="page-header">
+        <a href="index.php?page=perfil" class="enlace-volver">← Volver a mi perfil</a>
+
+        <?php require __DIR__ . '/../shared/header.php'; ?>
+    </header>
+
     <div class="contenedorRecuperar contenedorProfesor">
-        <!--ELEMENTOS DECORATIVOS-->
-        <div class="hojasFondoRecuperar hojasFondoProfesor"></div>
         <!--ELEMENTOS PRINCIPALES-->
         <div class="subContenedorRecuperar subContenedorProfesor">
             <form id="formAplicacionProfesor" enctype="multipart/form-data">
                 <h1>Aplicar como profesor</h1>
                 <p>Completa tus datos académicos. Un administrador revisará tu solicitud en dos etapas.</p>
 
-                <div id="errorProfesor"></div>
-                <div id="exitoProfesor"></div>
+                <div id="errorProfesor" role="alert"></div>
+                <div id="exitoProfesor" role="status"></div>
 
                 <div class="gridProfesor">
                     <!--universidad-->
@@ -54,11 +42,8 @@
                         <label for="grado_academico">Grado académico:</label>
                         <select name="grado_academico" id="grado_academico" required>
                             <option value="" disabled selected>Selecciona uno</option>
-                            <option value="Técnico">Técnico</option>
                             <option value="Licenciatura">Licenciatura</option>
-                            <option value="Ingeniería">Ingeniería</option>
-                            <option value="Maestría">Maestría</option>
-                            <option value="Doctorado">Doctorado</option>
+                            <option value="Ingeniería">Profesorado</option>
                         </select>
                     </div>
 
@@ -74,7 +59,9 @@
                     <div class="campoProfesor">
                         <label for="telefono_universidad">Teléfono de la universidad (opcional):</label>
                         <div class="contenedorInputs">
-                            <input type="tel" minlength="8" maxlength="8" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" name="telefono_universidad" id="telefono_universidad" maxlength="30">
+                            <input type="tel" name="telefono_universidad" id="telefono_universidad"
+                                   inputmode="numeric" minlength="8" maxlength="8"
+                                   pattern="[0-9]{8}" title="8 dígitos, sin guiones">
                         </div>
                     </div>
 
@@ -88,11 +75,9 @@
                 </div>
                 <br>
 
-                <button type="submit" class="btnSubmit">Enviar solicitud</button>
+                <button type="submit" class="btnSubmit" id="btnEnviarProfesor">Enviar solicitud</button>
+                <a href="index.php?page=perfil" class="btnSubmit" id="profesorVolverOk" hidden>Volver a mi perfil</a>
             </form>
         </div>
     </div>
-    <script>window.APP_CONFIG = <?= json_encode(['api' => $baseUrl . '/api', 'baseUrl' => $baseUrl]) ?>;</script>
-<script src="<?= $baseUrl ?>/public/js/aplicacionProfesor.js"></script>
-</body>
-</html>
+</section>

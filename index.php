@@ -93,7 +93,7 @@ $pages = [
     'aplicacion-profesor' => [
         'title' => 'Aplicacion Profesor',
         'view'  => '/public/views/profesores/aplicacionProfesor.php',
-        'protegida' => false
+        'protegida' => true
     ],
 ];
 
@@ -123,6 +123,13 @@ if (!empty($pages[$page]['admin']) && ($usuario['id_rol'] ?? 0) !== ROL_ADMIN) {
 // Ya hay sesion cerrar login
 if ($page === 'login' && $usuario !== null) {
     header('Location: index.php?page=' . urlencode($volver));
+    exit;
+}
+
+// Aplicar como profesor
+if ($page === 'aplicacion-profesor'
+    && in_array($usuario['id_rol'] ?? 0, [ROL_PROFESOR, ROL_ADMIN], true)) {
+    header('Location: index.php?page=perfil');
     exit;
 }
 
