@@ -121,7 +121,18 @@
                     $materia = validarCampoEntero($_GET['materia']);
                 }
 
-                $feed = $this->modelo->feed($limite, $antesDe, $materia);
+                $busqueda = null;
+                if (isset($_GET['q'])) {
+                    if (!is_string($_GET['q'])) {
+                        respuesta(400, ['success' => false, 'mensaje' => 'La búsqueda debe ser texto']);
+                    }
+                    $busqueda = mb_substr(trim($_GET['q']), 0, 100);
+                    if ($busqueda === '') {
+                        $busqueda = null;
+                    }
+                }
+
+                $feed = $this->modelo->feed($limite, $antesDe, $materia, null, $busqueda);
                 $publicaciones = $feed['publicaciones'];
                 $ultima = end($publicaciones);
 

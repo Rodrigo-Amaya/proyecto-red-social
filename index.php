@@ -104,7 +104,7 @@ if (!is_string($page) || !isset($pages[$page])) {
 
 // Redireccion a paginas tras iniciar sesion
 $volver = $_GET['volver'] ?? 'inicio';
-if (!is_string($volver) || !isset($pages[$volver]) || $volver === 'login') {
+if (!is_string($volver) || !isset($pages[$volver]) || in_array($volver, ['login', 'publicacion'], true)) {
     $volver = 'inicio';
 }
 

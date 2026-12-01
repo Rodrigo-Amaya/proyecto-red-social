@@ -50,7 +50,7 @@ function iniciarGuardados(contenedor) {
 
         articulo.appendChild(cabecera);
 
-        const urlDetalle = 'index.php?page=publicacion&id=' + encodeURIComponent(publicacion.id_publicacion);
+        const urlDetalle = 'index.php?page=publicacion&id=' + encodeURIComponent(publicacion.id_publicacion) + '&volver=guardados';
 
         if (publicacion.titulo) {
             const titulo = crear('p', 'publicacion-titulo');

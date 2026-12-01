@@ -8,8 +8,9 @@ $publicaciones = $publicaciones ?? [];
 <section class="inicio">
     <!-- BARRA SUPERIOR -->
     <header class="page-header">
-        <input type="search"
-            placeholder="Busca una tarea, una habilidad o una persona">
+        <input type="search" id="buscador-feed" name="q" maxlength="100"
+            autocomplete="off" aria-label="Buscar publicaciones"
+            placeholder="Busca una tarea por título o mensaje">
 
         <?php require __DIR__ . '/../shared/header.php'; ?>
     </header>
