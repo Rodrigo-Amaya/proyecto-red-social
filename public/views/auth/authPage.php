@@ -76,12 +76,14 @@
                         <div class="contenedorInputs">
                             <input type="password" name="contrasena" id="contrasena" class="inputContrasena" required><i class="bx bx-show" onclick="mostrarContrasena(this)"></i>
                         </div>
+                        <div id="mensajeContrasena" aria-live="polite"></div>
                         <br>
 
                         <label for="contrasenaValidar">Valide su contraseña:</label>
                         <div class="contenedorInputs">
                             <input type="password" name="contrasenaValidar" id="contrasenaValidar" class="inputContrasena" required><i class="bx bx-show" onclick="mostrarContrasena(this)"></i>
                         </div>
+                        <div id="avisoCoincidencia" aria-live="polite"></div>
                         <br>
 
                         <label for="nivelEstudio">Nivel de estudio:</label><br>
