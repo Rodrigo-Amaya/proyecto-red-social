@@ -12,7 +12,7 @@
          * Devolver todas las publicaciones, paginadas y ordenadas desde la más reciente
          * @return array Lista de publicaciones
          */
-        public function feed(int $limite, ?int $antesDe, ?int $idMateria, ?int $idUsuario = null) : array{
+        public function feed(int $limite, ?int $antesDe, ?int $idMateria, ?int $idUsuario = null, ?string $busqueda = null) : array{
             $sql = "SELECT p.id_publicacion, p.titulo, p.fecha, p.mensaje, p.puntos, p.id_usuario, p.id_materia, p.estado,
 
             u.nombre AS autor,
@@ -44,6 +44,16 @@
                 $sql .= " AND p.id_materia = ?";
                 $parametros[] = $idMateria;
                 $tipos .= "i";
+            }
+
+            //busqueda por texto en titulo o mensaje
+            if ($busqueda !== null && $busqueda !== '') {
+                //Ignorar caracteres especiales
+                $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $busqueda) . '%';
+                $sql .= " AND (p.titulo LIKE ? OR p.mensaje LIKE ?)";
+                $parametros[] = $like;
+                $parametros[] = $like;
+                $tipos .= "ss";
             }
 
             //filtro por autor (solo lo usa Mi actividad)

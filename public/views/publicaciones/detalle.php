@@ -5,7 +5,7 @@ $idPublicacion = (int)($idPublicacion ?? 0);
 
 <section class="detalle">
     <header class="page-header">
-        <a href="index.php?page=inicio" class="enlace-volver">← Volver al inicio</a>
+        <a href="index.php?page=<?= htmlspecialchars(urlencode($volver ?? 'inicio')) ?>" class="enlace-volver">← Volver</a>
 
         <?php require __DIR__ . '/../shared/header.php'; ?>
     </header>

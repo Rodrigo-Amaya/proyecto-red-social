@@ -23,12 +23,6 @@
     background-color: var(--color-bg-secondary);
 }
 
-.page-header button:hover {
-    color: var(--color-background);
-    background-color: var(--color-button);
-    border-radius: 20px;
-}
-
 .perfil {
     display: flex;
     gap: 10px;
@@ -633,11 +627,13 @@ button {
     color: var(--color-text);
 }
 
-.page-header .notif-boton:hover,
-.page-header .notif-boton[aria-expanded="true"] {
-    background-color: var(--color-button);
-    color: var(--color-background);
-    border-radius: 50%;
+.page-header #notif-boton[aria-expanded="true"] {
+    background-color: var(--color-bg-secondary);
+    color: var(--color-button);
+}
+
+.page-header #notif-boton[aria-expanded="true"] svg {
+    fill: currentColor;
 }
 
 .notif-contador {

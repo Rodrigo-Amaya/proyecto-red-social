@@ -124,6 +124,7 @@ async function iniciarFeed(feed) {
     window.addEventListener('resize', actualizarFlechas);
 
     let materiaActual = null;
+    let busquedaActual = '';
     let cursor = null;
     let hayMas = true;
     let cargando = false;
@@ -142,7 +143,7 @@ async function iniciarFeed(feed) {
         const articulo = crear('article', 'publicacion');
         articulo.dataset.materia = p.id_materia;
         articulo.dataset.id = p.id_publicacion;
-        const urlDetalle = 'index.php?page=publicacion&id=' + encodeURIComponent(p.id_publicacion);
+        const urlDetalle = 'index.php?page=publicacion&id=' + encodeURIComponent(p.id_publicacion) + '&volver=inicio';
 
         const cabecera = crear('header', 'publicacion-autor');
         cabecera.appendChild(crearAvatar(p.url_foto, p.autor));
@@ -220,7 +221,11 @@ async function iniciarFeed(feed) {
             vacio.hidden = true;
             return;
         }
-        if (materiaActual === null) {
+        if (busquedaActual !== '') {
+            vacioTitulo.textContent = 'Sin resultados';
+            vacioTexto.textContent = 'No se encontraron publicaciones con «' + busquedaActual + '»'
+                + (materiaActual === null ? '.' : ' en esta materia.');
+        } else if (materiaActual === null) {
             vacioTitulo.textContent = '¡Tu comunidad comienza aquí!';
             vacioTexto.textContent = 'Aún no hay publicaciones. Sé la primera persona en compartir una pregunta o ayudar a alguien.';
         } else {
@@ -246,6 +251,7 @@ async function iniciarFeed(feed) {
             const params = new URLSearchParams({ limite: LIMITE });
             if (cursor !== null) params.set('antes_de', cursor);
             if (materiaActual !== null) params.set('materia', materiaActual);
+            if (busquedaActual !== '') params.set('q', busquedaActual);
 
             const respuesta = await fetch(`${api}/publicaciones/feed?${params}`);
             const datos = await respuesta.json();
@@ -434,6 +440,27 @@ async function iniciarFeed(feed) {
                 botonEnviar.disabled = false;
                 botonEnviar.textContent = '+ Publicar tarea';
             }
+        });
+    }
+
+    // Buscador: filtra al escribir
+    const buscador = document.getElementById('buscador-feed');
+    if (buscador) {
+        let temporizadorBusqueda = null;
+
+        buscador.addEventListener('input', () => {
+            clearTimeout(temporizadorBusqueda);
+            temporizadorBusqueda = setTimeout(() => {
+                const texto = buscador.value.trim();
+                if (texto === busquedaActual) return;
+                busquedaActual = texto;
+                reiniciar();
+            }, 300);
+        });
+
+        // Enter no debe enviar nada ni recargar
+        buscador.addEventListener('keydown', e => {
+            if (e.key === 'Enter') e.preventDefault();
         });
     }
 

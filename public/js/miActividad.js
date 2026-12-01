@@ -40,7 +40,7 @@
     }
 
     function urlDetalle(idPublicacion) {
-        return 'index.php?page=publicacion&id=' + encodeURIComponent(idPublicacion);
+        return 'index.php?page=publicacion&id=' + encodeURIComponent(idPublicacion) + '&volver=mi-actividad';
     }
 
     // ---------- Tarjeta de publicación ----------
