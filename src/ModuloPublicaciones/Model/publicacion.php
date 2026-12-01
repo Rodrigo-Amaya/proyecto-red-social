@@ -841,7 +841,7 @@
 
         //Permisos para mostrar u ocultar botones en el detalle
         public function permisosSobre(int $id, ?int $usuario): array {
-            $sin = ['puede_editar' => false, 'puede_eliminar' => false];
+            $sin = ['puede_editar' => false, 'puede_eliminar' => false, 'puede_cambiar_estado' => false];
             if ($usuario === null) {
                 return $sin;
             }
@@ -866,6 +866,7 @@
             return [
                 'puede_editar'   => $esDueno && $this->dentroDeVentanaEdicion($fila['fecha']),
                 'puede_eliminar' => $esDueno || $rol === 'ADMINISTRADOR',
+                'puede_cambiar_estado' => $esDueno,
             ];
         }
 

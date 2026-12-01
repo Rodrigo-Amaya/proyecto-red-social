@@ -10,8 +10,8 @@
         //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
         //========== GET ==========
         // ---Devuelve todos los comentarios de una publicacion---
-        public function todosComentarios($idPublicacion){
-            return $this->listarComentarios((int)$idPublicacion, null, null);        
+        public function todosComentarios($idPublicacion, int $usuario = 0){
+            return $this->listarComentarios((int)$idPublicacion, null, null, $usuario);
         }
 
         //---Busqueda por ID---
@@ -41,12 +41,12 @@
         }
 
         //---Ordenación mediante filtros---
-        public function ordenarPorFiltros($idPublicacion, $ordenFecha, $ordenLikes){
-            return $this->listarComentarios((int)$idPublicacion, $ordenFecha, $ordenLikes);
+        public function ordenarPorFiltros($idPublicacion, $ordenFecha, $ordenLikes, int $usuario = 0){
+            return $this->listarComentarios((int)$idPublicacion, $ordenFecha, $ordenLikes, $usuario);
         }
 
         // Consultar los comentarios con filtros opcionales
-        private function listarComentarios(int $idPublicacion, ?string $ordenFecha, ?string $ordenLikes): array
+        private function listarComentarios(int $idPublicacion, ?string $ordenFecha, ?string $ordenLikes, int $usuario = 0): array
         {
             $dirFecha = in_array($ordenFecha, ['ASC', 'DESC'], true) ? $ordenFecha : null;
             $dirLikes = in_array($ordenLikes, ['ASC', 'DESC'], true) ? $ordenLikes : null;
@@ -63,7 +63,9 @@
 
                 (SELECT a.url_archivo FROM archivos_comentarios a WHERE a.id_comentario = c.id_comentario ORDER BY a.id_archivo ASC LIMIT 1 OFFSET 2) AS archivo_3,
 
-                (SELECT COUNT(*) FROM likes_comentario l WHERE l.id_comentario = c.id_comentario) AS total_likes
+                (SELECT COUNT(*) FROM likes_comentario l WHERE l.id_comentario = c.id_comentario) AS total_likes,
+
+                EXISTS(SELECT 1 FROM likes_comentario lu WHERE lu.id_comentario = c.id_comentario AND lu.id_usuario = ?) AS usuario_dio_like
 
                 FROM comentarios c
                 INNER JOIN usuarios u ON u.id_usuario = c.id_usuario
@@ -89,7 +91,7 @@
             if ($stmt === false) {
                 throw new RuntimeException('Error al preparar la consulta: ' . $this->conn->error);
             }
-            $stmt->bind_param("i", $idPublicacion);
+            $stmt->bind_param("ii", $usuario, $idPublicacion);
             $stmt->execute();
             $filas = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
             $stmt->close();
@@ -107,6 +109,7 @@
                 $fila['id_usuario']          = (int)$fila['id_usuario'];
                 $fila['id_publicacion']      = (int)$fila['id_publicacion'];
                 $fila['total_likes']         = (int)$fila['total_likes'];
+                $fila['usuario_dio_like']    = (int)$fila['usuario_dio_like'] === 1;
                 $fila['id_comentario_padre'] = $fila['id_comentario_padre'] !== null
                     ? (int)$fila['id_comentario_padre']
                     : null;
@@ -147,6 +150,7 @@
                             'archivo_2'           => null,
                             'archivo_3'           => null,
                             'total_likes'         => 0,
+                            'usuario_dio_like'    => false,
                         ];
                     }
 
@@ -598,13 +602,17 @@
 
         //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
         //========== LIKES ==========
-        // 0 = ok | 1 = comentario no encontrado o bloqueado | 2 = usuario no encontrado o bloqueado | 3 = ya habia dado like
+        // 0 = ok | 1 = comentario no encontrado o bloqueado | 2 = usuario no encontrado o bloqueado | 3 = ya habia dado like | 4 = comentario propio
         public function darLike(int $idComentario, int $idPublicacion, int $usuario): int {
-            if (!$this->buscarPorID($idComentario, $idPublicacion)) {
+            $comentario = $this->buscarPorID($idComentario, $idPublicacion);
+            if (!$comentario) {
                 return 1;
             }
             if (!$this->usuarioActivo($usuario)) {
                 return 2;
+            }
+            if ((int)$comentario['id_usuario'] === $usuario) {
+                return 4;
             }
 
             date_default_timezone_set('America/El_Salvador');

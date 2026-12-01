@@ -126,10 +126,11 @@
                 $resultado = $this->modelo->ordenarPorFiltros(
                     $idPublicacion,
                     $ordenFecha ?: null,
-                    $ordenLikes ?: null
+                    $ordenLikes ?: null,
+                    (int)($_SESSION['id_usuario'] ?? 0)
                 );
             } else {
-                $resultado = $this->modelo->todosComentarios($idPublicacion);
+                $resultado = $this->modelo->todosComentarios($idPublicacion, (int)($_SESSION['id_usuario'] ?? 0));
             }
 
             respuesta(200, [
@@ -328,26 +329,14 @@
         {
             $usuario = usuarioActual();
 
-            switch ($this->modelo->darLike($idComentario, $idPublicacion, $usuario)) {
-                case 0:
-                    respuesta(201, [
-                        'success' => true,
-                        'Mensaje' => 'Like registrado',
-                        'total_likes' => $this->modelo->totalLikes($idComentario)
-                    ]);
-                    break;
-                case 1:
-                    respuesta(404, ['success' => false, 'Mensaje' => 'Comentario no encontrado o bloqueado']);
-                    break;
-                case 2:
-                    respuesta(404, ['success' => false, 'Mensaje' => 'Usuario no encontrado o bloqueado']);
-                    break;
-                case 3:
-                    respuesta(409, ['success' => false, 'Mensaje' => 'Ya le diste like a este comentario']);
-                    break;
-                default:
-                    respuesta(500, ['success' => false, 'Mensaje' => 'Error inesperado al registrar el like']);
-            }
+            match ($this->modelo->darLike($idComentario, $idPublicacion, $usuario)) {
+                0       => respuesta(201, ['success' => true, 'mensaje' => 'Like registrado', 'total_likes' => $this->modelo->totalLikes($idComentario)]),
+                1       => respuesta(404, ['success' => false, 'mensaje' => 'Comentario no encontrado o bloqueado']),
+                2       => respuesta(404, ['success' => false, 'mensaje' => 'Usuario no encontrado o bloqueado']),
+                3       => respuesta(409, ['success' => false, 'mensaje' => 'Ya le diste like a este comentario']),
+                4       => respuesta(403, ['success' => false, 'mensaje' => 'No puedes dar like a tu propio comentario']),
+                default => respuesta(500, ['success' => false, 'mensaje' => 'Error inesperado al registrar el like']),
+            };
         }
 
         // DELETE /publicacion/{id}/comentario/{idComentario}/like
@@ -355,23 +344,12 @@
         {
             $usuario = usuarioActual();
 
-            switch ($this->modelo->quitarLike($idComentario, $idPublicacion, $usuario)) {
-                case 0:
-                    respuesta(200, [
-                        'success' => true,
-                        'Mensaje' => 'Like retirado',
-                        'total_likes' => $this->modelo->totalLikes($idComentario)
-                    ]);
-                    break;
-                case 1:
-                    respuesta(404, ['success' => false, 'Mensaje' => 'Comentario no encontrado o bloqueado']);
-                    break;
-                case 3:
-                    respuesta(404, ['success' => false, 'Mensaje' => 'No habías dado like a este comentario']);
-                    break;
-                default:
-                    respuesta(500, ['success' => false, 'Mensaje' => 'Error inesperado al retirar el like']);
-            }
+            match ($this->modelo->quitarLike($idComentario, $idPublicacion, $usuario)) {
+                0       => respuesta(200, ['success' => true, 'mensaje' => 'Like retirado', 'total_likes' => $this->modelo->totalLikes($idComentario)]),
+                1       => respuesta(404, ['success' => false, 'mensaje' => 'Comentario no encontrado o bloqueado']),
+                3       => respuesta(404, ['success' => false, 'mensaje' => 'No habías dado like a este comentario']),
+                default => respuesta(500, ['success' => false, 'mensaje' => 'Error inesperado al retirar el like']),
+            };
         }
     }
 ?>

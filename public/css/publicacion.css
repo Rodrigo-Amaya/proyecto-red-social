@@ -423,3 +423,55 @@
     padding: 6px 10px;
     font-size: var(--font-size-note);
 }
+
+/* ESTADO DE LA PUBLICACIÓN */
+
+.publicacion-estado {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background-color: var(--color-bg-secondary);
+    color: var(--color-subtext);
+    font-size: var(--font-size-note);
+    font-weight: var(--font-weight-semibold);
+    white-space: nowrap;
+}
+
+.publicacion-estado.resuelta {
+    background-color: var(--color-button);
+    color: var(--color-background);
+}
+
+.publicacion-detalle-acciones .publicacion-estado {
+    margin-left: auto;
+}
+
+/* ME GUSTA EN COMENTARIOS */
+
+.comentario-acciones .btn-like {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background-color: transparent;
+    color: var(--color-subtext);
+    border: 1px solid var(--color-border);
+}
+
+.comentario-acciones .btn-like .icono {
+    width: 16px;
+    height: 16px;
+}
+
+.comentario-acciones .btn-like:hover:not(:disabled) {
+    color: var(--color-button);
+    background-color: var(--color-bg-links);
+}
+
+.comentario-acciones .btn-like.activo {
+    color: var(--color-button);
+}
+
+.comentario-acciones .btn-like:disabled {
+    opacity: 0.5;
+    cursor: default;
+}

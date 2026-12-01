@@ -177,6 +177,7 @@
                 $permisos = $this->modelo->permisosSobre($id, $usuario);
                 $resultado['puede_editar']   = $permisos['puede_editar'];
                 $resultado['puede_eliminar'] = $permisos['puede_eliminar'];
+                $resultado['puede_cambiar_estado'] = $permisos['puede_cambiar_estado'];
 
                 respuesta(200, [
                     'success' => true,
