@@ -181,7 +181,8 @@ CREATE TABLE `publicaciones` (
   `id_usuario` int(11) NOT NULL,
   `id_materia` int(11) NOT NULL,
   `estado` enum('SINRESOLVER','RESUELTA') NOT NULL DEFAULT 'SINRESOLVER',
-  `bloquear` tinyint(1) NOT NULL DEFAULT 0
+  `bloquear` tinyint(1) NOT NULL DEFAULT 0,
+  `id_comentario_util` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -341,7 +342,8 @@ ALTER TABLE `palabras_clave`
 ALTER TABLE `publicaciones`
   ADD PRIMARY KEY (`id_publicacion`),
   ADD KEY `publicacion_usuario_fk` (`id_usuario`),
-  ADD KEY `publicacion_materia` (`id_materia`);
+  ADD KEY `publicacion_materia` (`id_materia`),
+  ADD KEY `publicacion_comentario_util_idx` (`id_comentario_util`);
 
 --
 -- Indices de la tabla `publicaciones_guardadas`
@@ -531,6 +533,7 @@ ALTER TABLE `palabras_clave`
 -- Filtros para la tabla `publicaciones`
 --
 ALTER TABLE `publicaciones`
+  ADD CONSTRAINT `publicacion_comentario_util_fk` FOREIGN KEY (`id_comentario_util`) REFERENCES `comentarios` (`id_comentario`) ON DELETE SET NULL,
   ADD CONSTRAINT `publicacion_materia` FOREIGN KEY (`id_materia`) REFERENCES `materias` (`id_materia`),
   ADD CONSTRAINT `publicacion_usuario_fk` FOREIGN KEY (`id_usuario`) REFERENCES `usuarios` (`id_usuario`);
 

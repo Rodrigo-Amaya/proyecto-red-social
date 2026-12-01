@@ -497,6 +497,18 @@
             } 
             $stmt->close();
 
+            //Limpiar marca de comentario util
+            $stmt = $this->conn->prepare("UPDATE publicaciones SET id_comentario_util = NULL WHERE id_comentario_util = ?");
+            $stmt->bind_param("i", $idComentario);
+            $stmt->execute();
+            $stmt->close();
+
+            try {
+                (new Notificacion($this->conn))->retirarComentarioUtil((int)$idComentario);
+            } catch (Throwable $e) {
+                error_log('No se pudo retirar la notificación de comentario útil: ' . $e->getMessage());
+            }
+
             return true;
         }
 
@@ -611,9 +623,6 @@
             if (!$this->usuarioActivo($usuario)) {
                 return 2;
             }
-            if ((int)$comentario['id_usuario'] === $usuario) {
-                return 4;
-            }
 
             date_default_timezone_set('America/El_Salvador');
             $fecha = date('Y-m-d H:i:s');
@@ -679,5 +688,101 @@
             $existe = $stmt->get_result()->num_rows > 0;
             $stmt->close();
             return $existe;
+        }
+
+        //========== COMENTARIO UTIL ==========
+        // Devuelve la fila de la publicacion si el usuario puede decidir, o un codigo de error:
+        // 2 = publicacion no encontrada o bloqueada | 3 = sin permiso | 5 = usuario no encontrado o bloqueado
+        private function validarUtil(int $idPublicacion, int $usuario): array|int {
+            $stmt = $this->conn->prepare("SELECT id_usuario, id_comentario_util FROM publicaciones WHERE id_publicacion = ? AND bloquear = 0");
+            $stmt->bind_param("i", $idPublicacion);
+            $stmt->execute();
+            $publicacion = $stmt->get_result()->fetch_assoc();
+            $stmt->close();
+
+            if (!$publicacion) {
+                return 2;
+            }
+
+            $stmt = $this->conn->prepare("SELECT r.nombre FROM usuarios u INNER JOIN roles r ON r.id_rol = u.id_rol WHERE u.id_usuario = ? AND u.bloqueo_usuario = 0");
+            $stmt->bind_param("i", $usuario);
+            $stmt->execute();
+            $rol = $stmt->get_result()->fetch_assoc()['nombre'] ?? null;
+            $stmt->close();
+
+            if ($rol === null) {
+                return 5;
+            }
+            if ((int)$publicacion['id_usuario'] !== $usuario && $rol !== 'ADMINISTRADOR') {
+                return 3;
+            }
+            return $publicacion;
+        }
+
+        // 0 = ok | 1 = comentario no encontrado o bloqueado | 2, 3, 5 = ver validarUtil | 4 = autor del comentario bloqueado
+        public function marcarUtil(int $idComentario, int $idPublicacion, int $usuario): int {
+            $publicacion = $this->validarUtil($idPublicacion, $usuario);
+            if (!is_array($publicacion)) {
+                return $publicacion;
+            }
+
+            $comentario = $this->buscarPorID($idComentario, $idPublicacion);
+            if (!$comentario) {
+                return 1;
+            }
+            if (!$this->usuarioActivo((int)$comentario['id_usuario'])) {
+                return 4;
+            }
+
+            $previo = (int)($publicacion['id_comentario_util'] ?? 0);
+            if ($previo === $idComentario) {
+                return 0; // ya era el util
+            }
+
+            $stmt = $this->conn->prepare("UPDATE publicaciones SET id_comentario_util = ?, estado = 'RESUELTA' WHERE id_publicacion = ?");
+            $stmt->bind_param("ii", $idComentario, $idPublicacion);
+            if (!$stmt->execute()) {
+                throw new RuntimeException($stmt->error);
+            }
+            $stmt->close();
+
+            try {
+                $notificaciones = new Notificacion($this->conn);
+                if ($previo > 0) {
+                    $notificaciones->retirarComentarioUtil($previo);
+                }
+                $notificaciones->notificarComentarioUtil($idComentario, $usuario);
+            } catch (Throwable $e) {
+                error_log('No se pudo crear la notificación de comentario útil: ' . $e->getMessage());
+            }
+
+            return 0;
+        }
+
+        // 0 = ok | 2, 3, 5 = ver validarUtil | 6 = ese comentario no es el util
+        public function quitarUtil(int $idComentario, int $idPublicacion, int $usuario): int {
+            $publicacion = $this->validarUtil($idPublicacion, $usuario);
+            if (!is_array($publicacion)) {
+                return $publicacion;
+            }
+
+            if ((int)($publicacion['id_comentario_util'] ?? 0) !== $idComentario) {
+                return 6;
+            }
+
+            $stmt = $this->conn->prepare("UPDATE publicaciones SET id_comentario_util = NULL WHERE id_publicacion = ?");
+            $stmt->bind_param("i", $idPublicacion);
+            if (!$stmt->execute()) {
+                throw new RuntimeException($stmt->error);
+            }
+            $stmt->close();
+
+            try {
+                (new Notificacion($this->conn))->retirarComentarioUtil($idComentario);
+            } catch (Throwable $e) {
+                error_log('No se pudo retirar la notificación de comentario útil: ' . $e->getMessage());
+            }
+
+            return 0;
         }
     }

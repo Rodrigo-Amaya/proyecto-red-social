@@ -148,6 +148,29 @@
             $stmt->close();
         }
 
+        //El autor de la publicacion marco un comentario como el mas util: avisa al autor del comentario
+        public function notificarComentarioUtil(int $idComentario, int $idActor): void {
+            $fecha = $this->fechaActual();
+            $sql = "INSERT INTO notificaciones (id_usuario, id_actor, tipo, id_referencia, id_publicacion, fecha)
+                SELECT c.id_usuario, ?, 'COMENTARIO_UTIL', c.id_comentario, c.id_publicacion, ?
+                FROM comentarios c
+                JOIN usuarios u ON u.id_usuario = c.id_usuario
+                WHERE c.id_comentario = ? AND c.id_usuario <> ? AND u.bloqueo_usuario = 0
+                ON DUPLICATE KEY UPDATE id_notificacion = id_notificacion";
+            $stmt = $this->conn->prepare($sql);
+            $stmt->bind_param("isii", $idActor, $fecha, $idComentario, $idActor);
+            $stmt->execute();
+            $stmt->close();
+        }
+
+        //Se desmarco el comentario util
+        public function retirarComentarioUtil(int $idComentario): void {
+            $stmt = $this->conn->prepare("DELETE FROM notificaciones WHERE tipo = 'COMENTARIO_UTIL' AND id_referencia = ?");
+            $stmt->bind_param("i", $idComentario);
+            $stmt->execute();
+            $stmt->close();
+        }
+
          //Alguien guardo una publicacion: avisa a su autor
         public function notificarGuardado(int $idPublicacion, int $idActor): void {
             $fecha = $this->fechaActual();

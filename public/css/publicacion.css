@@ -475,3 +475,30 @@
     opacity: 0.5;
     cursor: default;
 }
+
+/* COMENTARIO MÁS ÚTIL */
+
+.comentario-util-destacado {
+    padding: 15px;
+    border: 1px solid var(--color-button);
+    border-radius: 12px;
+    background-color: var(--color-bg-links);
+}
+
+.comentario-util-etiqueta {
+    margin-bottom: 10px;
+    color: var(--color-button);
+    font-size: var(--font-size-note);
+    font-weight: var(--font-weight-bold);
+}
+
+.insignia-util {
+    margin-left: auto;
+    flex-shrink: 0;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background-color: var(--color-button);
+    color: var(--color-background);
+    font-size: var(--font-size-note);
+    font-weight: var(--font-weight-semibold);
+}

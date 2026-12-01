@@ -71,6 +71,8 @@
                 return [n.actor, ` guardó tu publicación ${titulo}`];
             case 'RESPUESTA':
                 return [n.actor, ` respondió a tu comentario en ${titulo}`];
+            case 'COMENTARIO_UTIL':
+                return [n.actor, ` marcó tu comentario como útil en ${titulo}`];
             case 'NUEVA_SOLICITUD':
                 return [n.actor, ' envió una solicitud para ser profesor'];
             default:
