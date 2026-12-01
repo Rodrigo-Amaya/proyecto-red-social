@@ -63,4 +63,5 @@
 </div>
 <div id="opacidad" onclick="cerrarPanelRevision()"></div>
 
-<script src="<?= $baseUrl ?>/public/js/admin.js"></script>
+<script>window.BASE_URL = <?= json_encode($baseUrl) ?>;</script>
+<script src="<?= $baseUrl ?>/public/js/admin.js?v=<?= time() ?>"></script>
