@@ -64,8 +64,8 @@
         //---Busqueda mediante filtros---
         public function buscarPorFiltros($busqueda, $estado, $usuario, $orden){
             $sql = "SELECT a.id_aplicacion, a.id_usuario, u.nombre AS nombre_usuario, u.correo,
-                a.universidad, a.carrera, a.grado_academico, a.anio_graducacion,
-                a.estado, a.fecha_aplicacion, a.primera_revision_fecha, a.segunda_revision_fecha
+                a.universidad, a.telefono_universidad, a.carrera, a.grado_academico, a.anio_graducacion,
+                a.url_titulo, a.estado, a.fecha_aplicacion, a.primera_revision_fecha, a.segunda_revision_fecha, a.razon_rechazo
             FROM aplicacion_profesor a
             JOIN usuarios u ON a.id_usuario = u.id_usuario
             WHERE 1=1";

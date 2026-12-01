@@ -12,3 +12,9 @@ button {
     background-color: #EEF1E8;
     color: #253D35;
 }
+
+.archivosTitulo {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}

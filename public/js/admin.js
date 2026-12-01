@@ -145,13 +145,30 @@ function crearTarjeta(s) {
     tarjeta.appendChild(datos);
 
     //Titulo adjunto
+    const archivos = el('div', 'archivosTitulo');
+
     if (s.url_titulo) {
-        const enlace = el('a', 'enlaceTitulo', 'Ver título adjunto');
-        enlace.href = `../../../${s.url_titulo}`;
-        enlace.target = '_blank';
-        enlace.rel = 'noopener';
-        tarjeta.appendChild(enlace);
+        const rutaTitulo = `${window.BASE_URL}/${s.url_titulo}`;
+        const extension = (s.url_titulo.split('.').pop() || 'pdf').split('?')[0];
+        const nombreArchivo = `Titulo_${s.nombre_usuario}.${extension}`
+            .replace(/[\\/:*?"<>|]/g, '')
+            .replace(/\s+/g, '_');
+
+        const ver = el('a', 'enlaceTitulo', 'Ver título');
+        ver.href = rutaTitulo;
+        ver.target = '_blank';
+        ver.rel = 'noopener';
+
+        const descargar = el('a', 'enlaceTitulo btnDescargarTitulo', 'Descargar título');
+        descargar.href = rutaTitulo;
+        descargar.download = nombreArchivo;
+
+        archivos.append(ver, descargar);
+    } else {
+        archivos.appendChild(el('p', null, 'Sin título adjunto'));
     }
+
+    tarjeta.appendChild(archivos);
 
     //Razon de rechazo
     if (s.estado === 'RECHAZADA' && s.razon_rechazo) {
