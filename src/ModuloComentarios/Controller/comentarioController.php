@@ -60,6 +60,16 @@
                 return;
             }
 
+            // URL: /publicaciones/{idPublicacion}/comentario/{idComentario}/util
+            if (($partes[4] ?? null) === 'util' && !isset($partes[5])) {
+                match ($metodo) {
+                    'PUT'    => $this->marcarUtil($idPublicacion, $idComentario),
+                    'DELETE' => $this->quitarUtil($idPublicacion, $idComentario),
+                    default  => noPermitido(),
+                };
+                return;
+            }
+
             if (isset($partes[4])) {
                 noEncontrado();
             }
@@ -126,10 +136,11 @@
                 $resultado = $this->modelo->ordenarPorFiltros(
                     $idPublicacion,
                     $ordenFecha ?: null,
-                    $ordenLikes ?: null
+                    $ordenLikes ?: null,
+                    (int)($_SESSION['id_usuario'] ?? 0)
                 );
             } else {
-                $resultado = $this->modelo->todosComentarios($idPublicacion);
+                $resultado = $this->modelo->todosComentarios($idPublicacion, (int)($_SESSION['id_usuario'] ?? 0));
             }
 
             respuesta(200, [
@@ -328,26 +339,13 @@
         {
             $usuario = usuarioActual();
 
-            switch ($this->modelo->darLike($idComentario, $idPublicacion, $usuario)) {
-                case 0:
-                    respuesta(201, [
-                        'success' => true,
-                        'Mensaje' => 'Like registrado',
-                        'total_likes' => $this->modelo->totalLikes($idComentario)
-                    ]);
-                    break;
-                case 1:
-                    respuesta(404, ['success' => false, 'Mensaje' => 'Comentario no encontrado o bloqueado']);
-                    break;
-                case 2:
-                    respuesta(404, ['success' => false, 'Mensaje' => 'Usuario no encontrado o bloqueado']);
-                    break;
-                case 3:
-                    respuesta(409, ['success' => false, 'Mensaje' => 'Ya le diste like a este comentario']);
-                    break;
-                default:
-                    respuesta(500, ['success' => false, 'Mensaje' => 'Error inesperado al registrar el like']);
-            }
+            match ($this->modelo->darLike($idComentario, $idPublicacion, $usuario)) {
+                0       => respuesta(201, ['success' => true, 'mensaje' => 'Like registrado', 'total_likes' => $this->modelo->totalLikes($idComentario)]),
+                1       => respuesta(404, ['success' => false, 'mensaje' => 'Comentario no encontrado o bloqueado']),
+                2       => respuesta(404, ['success' => false, 'mensaje' => 'Usuario no encontrado o bloqueado']),
+                3       => respuesta(409, ['success' => false, 'mensaje' => 'Ya le diste like a este comentario']),
+                default => respuesta(500, ['success' => false, 'mensaje' => 'Error inesperado al registrar el like']),
+            };
         }
 
         // DELETE /publicacion/{id}/comentario/{idComentario}/like
@@ -355,23 +353,43 @@
         {
             $usuario = usuarioActual();
 
-            switch ($this->modelo->quitarLike($idComentario, $idPublicacion, $usuario)) {
-                case 0:
-                    respuesta(200, [
-                        'success' => true,
-                        'Mensaje' => 'Like retirado',
-                        'total_likes' => $this->modelo->totalLikes($idComentario)
-                    ]);
-                    break;
-                case 1:
-                    respuesta(404, ['success' => false, 'Mensaje' => 'Comentario no encontrado o bloqueado']);
-                    break;
-                case 3:
-                    respuesta(404, ['success' => false, 'Mensaje' => 'No habías dado like a este comentario']);
-                    break;
-                default:
-                    respuesta(500, ['success' => false, 'Mensaje' => 'Error inesperado al retirar el like']);
-            }
+            match ($this->modelo->quitarLike($idComentario, $idPublicacion, $usuario)) {
+                0       => respuesta(200, ['success' => true, 'mensaje' => 'Like retirado', 'total_likes' => $this->modelo->totalLikes($idComentario)]),
+                1       => respuesta(404, ['success' => false, 'mensaje' => 'Comentario no encontrado o bloqueado']),
+                3       => respuesta(404, ['success' => false, 'mensaje' => 'No habías dado like a este comentario']),
+                default => respuesta(500, ['success' => false, 'mensaje' => 'Error inesperado al retirar el like']),
+            };
+        }
+
+        //====== COMENTARIO UTIL (dueño de la publicacion o administrador) ======
+
+        public function marcarUtil(int $idPublicacion, int $idComentario): void
+        {
+            $usuario = usuarioActual();
+
+            match ($this->modelo->marcarUtil($idComentario, $idPublicacion, $usuario)) {
+                0       => respuesta(200, ['success' => true, 'mensaje' => 'Comentario marcado como el más útil', 'id_comentario_util' => $idComentario]),
+                1       => respuesta(404, ['success' => false, 'mensaje' => 'Comentario no encontrado o bloqueado']),
+                2       => respuesta(404, ['success' => false, 'mensaje' => 'Publicación no encontrada o bloqueada']),
+                3       => respuesta(403, ['success' => false, 'mensaje' => 'Solo el autor de la publicación puede marcar el comentario más útil']),
+                4       => respuesta(400, ['success' => false, 'mensaje' => 'Este comentario no se puede marcar como útil']),
+                5       => respuesta(404, ['success' => false, 'mensaje' => 'Usuario no encontrado o bloqueado']),
+                default => respuesta(500, ['success' => false, 'mensaje' => 'Error inesperado al marcar el comentario como útil']),
+            };
+        }
+
+        public function quitarUtil(int $idPublicacion, int $idComentario): void
+        {
+            $usuario = usuarioActual();
+
+            match ($this->modelo->quitarUtil($idComentario, $idPublicacion, $usuario)) {
+                0       => respuesta(200, ['success' => true, 'mensaje' => 'Se quitó la marca de más útil', 'id_comentario_util' => null]),
+                2       => respuesta(404, ['success' => false, 'mensaje' => 'Publicación no encontrada o bloqueada']),
+                3       => respuesta(403, ['success' => false, 'mensaje' => 'Solo el autor de la publicación puede quitar la marca']),
+                5       => respuesta(404, ['success' => false, 'mensaje' => 'Usuario no encontrado o bloqueado']),
+                6       => respuesta(404, ['success' => false, 'mensaje' => 'Ese comentario no está marcado como útil']),
+                default => respuesta(500, ['success' => false, 'mensaje' => 'Error inesperado al quitar la marca']),
+            };
         }
     }
 ?>

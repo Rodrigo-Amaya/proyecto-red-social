@@ -58,11 +58,6 @@ $pages = [
         'view'  => '/public/views/auth/authPage.php',
         'protegida' => false
     ],
-    'olvidarContrasena' => [
-        'title' => 'Olvidar contrasena',
-        'view'  => '/public/views/auth/ingresoCorreo.php',
-        'protegida' => false
-    ],
     'mi-actividad' => [
         'title' => 'Mi actividad',
         'view'  => '/public/views/publicaciones/miActividad.php',

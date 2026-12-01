@@ -28,6 +28,10 @@
     const LOTE = 3;
     const visiblesPorHilo = new Map();
 
+    // Comentario más útil de la publicación
+    let idUtil = null;
+    let puedeDecidir = false;
+
     // Crea un elemento con texto seguro
     function crear(etiqueta, clase, texto) {
         const nodo = document.createElement(etiqueta);
@@ -78,6 +82,9 @@
 
     function mostrarPublicacion(p) {
         articulo.replaceChildren();
+
+        idUtil = p.id_comentario_util ? Number(p.id_comentario_util) : null;
+        puedeDecidir = p.puede_cambiar_estado === true;
 
         const cabecera = crear('header', 'publicacion-autor');
         cabecera.appendChild(crearAvatar(p.url_foto, p.autor));
@@ -140,8 +147,17 @@
         document.title = p.titulo;
 
         // Editar y eliminar: la API decide quién ve cada botón
-        if (p.puede_editar || p.puede_eliminar) {
+        const resuelta = p.estado === 'RESUELTA';
+        {
             const acciones = crear('div', 'publicacion-detalle-acciones');
+
+            if (p.puede_cambiar_estado) {
+                const estado = crear('button', 'btn-secundario',
+                    resuelta ? 'Reabrir' : 'Marcar como resuelta');
+                estado.type = 'button';
+                estado.addEventListener('click', () => cambiarEstado(p, estado));
+                acciones.appendChild(estado);
+            }
 
             if (p.puede_editar) {
                 const editar = crear('button', 'btn-secundario', 'Editar');
@@ -157,7 +173,38 @@
                 acciones.appendChild(eliminar);
             }
 
+            acciones.appendChild(crear(
+                'span',
+                'publicacion-estado' + (resuelta ? ' resuelta' : ''),
+                resuelta ? 'Resuelta' : 'Sin resolver'
+            ));
+
             articulo.appendChild(acciones);
+        }
+    }
+
+    async function cambiarEstado(p, boton) {
+        boton.disabled = true;
+        const nuevo = p.estado === 'RESUELTA' ? 'SINRESOLVER' : 'RESUELTA';
+
+        const resultado = await pedir(`${api}/publicaciones/${idPublicacion}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ estado: nuevo })
+        });
+
+        if (!resultado.ok) {
+            window.alert(mensajeDe(resultado));
+            boton.disabled = false;
+            return;
+        }
+
+        const rNueva = await pedir(`${api}/publicaciones/${idPublicacion}`);
+        if (rNueva.ok) {
+            mostrarPublicacion(rNueva.datos.publicacion);
+            await recargarComentarios(); // quita la copia destacada y la insignia al reabrir
+        } else {
+            window.location.reload();
         }
     }
 
@@ -488,6 +535,99 @@
         return nodos.reduce((total, n) => total + (n.eliminado ? 0 : 1) + contar(n.respuestas || []), 0);
     }
 
+    async function recargarPublicacion() {
+        const r = await pedir(`${api}/publicaciones/${idPublicacion}`);
+        if (r.ok) mostrarPublicacion(r.datos.publicacion);
+    }
+
+    async function alternarUtil(c, boton) {
+        boton.disabled = true;
+        const resultado = await pedir(`${urlComentarios}/${c.id_comentario}/util`, {
+            method: c.id_comentario === idUtil ? 'DELETE' : 'PUT'
+        });
+
+        if (!resultado.ok) {
+            window.alert(mensajeDe(resultado));
+            boton.disabled = false;
+            return;
+        }
+
+        await recargarPublicacion();
+        await recargarComentarios();
+    }
+
+    function buscarNodo(nodos, id) {
+        for (const n of nodos) {
+            if (n.id_comentario === id) return n;
+            const hijo = buscarNodo(n.respuestas || [], id);
+            if (hijo) return hijo;
+        }
+        return null;
+    }
+
+    function crearDestacado(c) {
+        const caja = crear('section', 'comentario-util-destacado');
+        caja.appendChild(crear('p', 'comentario-util-etiqueta', 'Mejor comentario'));
+
+        const autor = crear('header', 'comentario-autor');
+        autor.appendChild(crearAvatar(c.url_foto, c.autor));
+        const info = crear('div', 'comentario-info');
+        info.appendChild(crear('strong', '', c.autor || 'Usuario'));
+        info.appendChild(crear('small', '', [c.nivel, formatearFecha(c.fecha)].filter(Boolean).join(' · ')));
+        autor.appendChild(info);
+        caja.appendChild(autor);
+
+        if (c.titulo) caja.appendChild(crear('p', 'comentario-titulo', c.titulo));
+        caja.appendChild(crear('p', 'comentario-texto', c.mensaje));
+        return caja;
+    }
+
+    const ICONO_LIKE = '<svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+
+    function crearBotonLike(c) {
+        const boton = crear('button', 'btn-like');
+        boton.type = 'button';
+
+        let activo = c.usuario_dio_like === true;
+        let total = Number(c.total_likes) || 0;
+
+        function pintar() {
+            boton.classList.toggle('activo', activo);
+            boton.setAttribute('aria-pressed', String(activo));
+            const texto = activo ? 'Quitar me gusta' : 'Me gusta';
+            boton.title = texto;
+            boton.setAttribute('aria-label', texto);
+            boton.innerHTML = ICONO_LIKE;
+            boton.querySelector('svg').setAttribute('fill', activo ? 'currentColor' : 'none');
+            boton.appendChild(crear('span', 'btn-like-total', String(total)));
+        }
+
+        boton.addEventListener('click', async () => {
+            if (!haySesion) {
+                window.location.href = urlLogin;
+                return;
+            }
+            boton.disabled = true;
+            const resultado = await pedir(`${urlComentarios}/${c.id_comentario}/like`, {
+                method: activo ? 'DELETE' : 'POST'
+            });
+
+            if (resultado.ok) {
+                activo = !activo;
+                total = Number(resultado.datos.total_likes) || 0;
+            } else if (resultado.status === 409) {
+                activo = true;
+            } else {
+                window.alert(mensajeDe(resultado));
+            }
+            pintar();
+            boton.disabled = false;
+        });
+
+        pintar();
+        return boton;
+    }
+
     function crearComentario(c, etiquetaPadre, idRaiz) {
         const nodo = crear('article', 'comentario');
         nodo.dataset.id = c.id_comentario;
@@ -506,6 +646,9 @@
             info.appendChild(crear('strong', '', c.autor || 'Usuario'));
             info.appendChild(crear('small', '', [c.nivel, formatearFecha(c.fecha)].filter(Boolean).join(' · ')));
             cabecera.appendChild(info);
+            if (c.id_comentario === idUtil) {
+                cabecera.appendChild(crear('span', 'insignia-util', 'Más útil'));
+            }
             caja.appendChild(cabecera);
 
             if (etiquetaPadre) {
@@ -545,7 +688,16 @@
                 cierreActual = cerrar;
                 form.querySelector('textarea').focus();
             });
+            acciones.appendChild(crearBotonLike(c));
             acciones.appendChild(responder);
+
+            if (puedeDecidir) {
+                const util = crear('button', 'btn-secundario',
+                    c.id_comentario === idUtil ? 'Quitar marca' : 'Fijar comentario');
+                util.type = 'button';
+                util.addEventListener('click', () => alternarUtil(c, util));
+                acciones.appendChild(util);
+            }
 
             // Editar y eliminar solo para el autor
             if (haySesion && c.id_usuario === idUsuario) {
@@ -665,6 +817,13 @@
         const total = contar(arbol);
         titulo.textContent = total === 1 ? '1 comentario' : total + ' comentarios';
         vacio.hidden = arbol.length > 0;
+
+        // Copia destacada del comentario más útil
+        lista.parentNode.querySelectorAll('.comentario-util-destacado').forEach(n => n.remove());
+        const util = idUtil !== null ? buscarNodo(arbol, idUtil) : null;
+        if (util && !util.eliminado) {
+            lista.before(crearDestacado(util));
+        }
 
         arbol.forEach(c => lista.appendChild(crearRaiz(c)));
     }

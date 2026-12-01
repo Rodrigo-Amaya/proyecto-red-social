@@ -10,8 +10,8 @@
         //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
         //========== GET ==========
         // ---Devuelve todos los comentarios de una publicacion---
-        public function todosComentarios($idPublicacion){
-            return $this->listarComentarios((int)$idPublicacion, null, null);        
+        public function todosComentarios($idPublicacion, int $usuario = 0){
+            return $this->listarComentarios((int)$idPublicacion, null, null, $usuario);
         }
 
         //---Busqueda por ID---
@@ -41,12 +41,12 @@
         }
 
         //---Ordenación mediante filtros---
-        public function ordenarPorFiltros($idPublicacion, $ordenFecha, $ordenLikes){
-            return $this->listarComentarios((int)$idPublicacion, $ordenFecha, $ordenLikes);
+        public function ordenarPorFiltros($idPublicacion, $ordenFecha, $ordenLikes, int $usuario = 0){
+            return $this->listarComentarios((int)$idPublicacion, $ordenFecha, $ordenLikes, $usuario);
         }
 
         // Consultar los comentarios con filtros opcionales
-        private function listarComentarios(int $idPublicacion, ?string $ordenFecha, ?string $ordenLikes): array
+        private function listarComentarios(int $idPublicacion, ?string $ordenFecha, ?string $ordenLikes, int $usuario = 0): array
         {
             $dirFecha = in_array($ordenFecha, ['ASC', 'DESC'], true) ? $ordenFecha : null;
             $dirLikes = in_array($ordenLikes, ['ASC', 'DESC'], true) ? $ordenLikes : null;
@@ -63,7 +63,9 @@
 
                 (SELECT a.url_archivo FROM archivos_comentarios a WHERE a.id_comentario = c.id_comentario ORDER BY a.id_archivo ASC LIMIT 1 OFFSET 2) AS archivo_3,
 
-                (SELECT COUNT(*) FROM likes_comentario l WHERE l.id_comentario = c.id_comentario) AS total_likes
+                (SELECT COUNT(*) FROM likes_comentario l WHERE l.id_comentario = c.id_comentario) AS total_likes,
+
+                EXISTS(SELECT 1 FROM likes_comentario lu WHERE lu.id_comentario = c.id_comentario AND lu.id_usuario = ?) AS usuario_dio_like
 
                 FROM comentarios c
                 INNER JOIN usuarios u ON u.id_usuario = c.id_usuario
@@ -89,7 +91,7 @@
             if ($stmt === false) {
                 throw new RuntimeException('Error al preparar la consulta: ' . $this->conn->error);
             }
-            $stmt->bind_param("i", $idPublicacion);
+            $stmt->bind_param("ii", $usuario, $idPublicacion);
             $stmt->execute();
             $filas = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
             $stmt->close();
@@ -107,6 +109,7 @@
                 $fila['id_usuario']          = (int)$fila['id_usuario'];
                 $fila['id_publicacion']      = (int)$fila['id_publicacion'];
                 $fila['total_likes']         = (int)$fila['total_likes'];
+                $fila['usuario_dio_like']    = (int)$fila['usuario_dio_like'] === 1;
                 $fila['id_comentario_padre'] = $fila['id_comentario_padre'] !== null
                     ? (int)$fila['id_comentario_padre']
                     : null;
@@ -147,6 +150,7 @@
                             'archivo_2'           => null,
                             'archivo_3'           => null,
                             'total_likes'         => 0,
+                            'usuario_dio_like'    => false,
                         ];
                     }
 
@@ -493,6 +497,18 @@
             } 
             $stmt->close();
 
+            //Limpiar marca de comentario util
+            $stmt = $this->conn->prepare("UPDATE publicaciones SET id_comentario_util = NULL WHERE id_comentario_util = ?");
+            $stmt->bind_param("i", $idComentario);
+            $stmt->execute();
+            $stmt->close();
+
+            try {
+                (new Notificacion($this->conn))->retirarComentarioUtil((int)$idComentario);
+            } catch (Throwable $e) {
+                error_log('No se pudo retirar la notificación de comentario útil: ' . $e->getMessage());
+            }
+
             return true;
         }
 
@@ -598,9 +614,10 @@
 
         //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
         //========== LIKES ==========
-        // 0 = ok | 1 = comentario no encontrado o bloqueado | 2 = usuario no encontrado o bloqueado | 3 = ya habia dado like
+        // 0 = ok | 1 = comentario no encontrado o bloqueado | 2 = usuario no encontrado o bloqueado | 3 = ya habia dado like | 4 = comentario propio
         public function darLike(int $idComentario, int $idPublicacion, int $usuario): int {
-            if (!$this->buscarPorID($idComentario, $idPublicacion)) {
+            $comentario = $this->buscarPorID($idComentario, $idPublicacion);
+            if (!$comentario) {
                 return 1;
             }
             if (!$this->usuarioActivo($usuario)) {
@@ -671,5 +688,101 @@
             $existe = $stmt->get_result()->num_rows > 0;
             $stmt->close();
             return $existe;
+        }
+
+        //========== COMENTARIO UTIL ==========
+        // Devuelve la fila de la publicacion si el usuario puede decidir, o un codigo de error:
+        // 2 = publicacion no encontrada o bloqueada | 3 = sin permiso | 5 = usuario no encontrado o bloqueado
+        private function validarUtil(int $idPublicacion, int $usuario): array|int {
+            $stmt = $this->conn->prepare("SELECT id_usuario, id_comentario_util FROM publicaciones WHERE id_publicacion = ? AND bloquear = 0");
+            $stmt->bind_param("i", $idPublicacion);
+            $stmt->execute();
+            $publicacion = $stmt->get_result()->fetch_assoc();
+            $stmt->close();
+
+            if (!$publicacion) {
+                return 2;
+            }
+
+            $stmt = $this->conn->prepare("SELECT r.nombre FROM usuarios u INNER JOIN roles r ON r.id_rol = u.id_rol WHERE u.id_usuario = ? AND u.bloqueo_usuario = 0");
+            $stmt->bind_param("i", $usuario);
+            $stmt->execute();
+            $rol = $stmt->get_result()->fetch_assoc()['nombre'] ?? null;
+            $stmt->close();
+
+            if ($rol === null) {
+                return 5;
+            }
+            if ((int)$publicacion['id_usuario'] !== $usuario && $rol !== 'ADMINISTRADOR') {
+                return 3;
+            }
+            return $publicacion;
+        }
+
+        // 0 = ok | 1 = comentario no encontrado o bloqueado | 2, 3, 5 = ver validarUtil | 4 = autor del comentario bloqueado
+        public function marcarUtil(int $idComentario, int $idPublicacion, int $usuario): int {
+            $publicacion = $this->validarUtil($idPublicacion, $usuario);
+            if (!is_array($publicacion)) {
+                return $publicacion;
+            }
+
+            $comentario = $this->buscarPorID($idComentario, $idPublicacion);
+            if (!$comentario) {
+                return 1;
+            }
+            if (!$this->usuarioActivo((int)$comentario['id_usuario'])) {
+                return 4;
+            }
+
+            $previo = (int)($publicacion['id_comentario_util'] ?? 0);
+            if ($previo === $idComentario) {
+                return 0; // ya era el util
+            }
+
+            $stmt = $this->conn->prepare("UPDATE publicaciones SET id_comentario_util = ?, estado = 'RESUELTA' WHERE id_publicacion = ?");
+            $stmt->bind_param("ii", $idComentario, $idPublicacion);
+            if (!$stmt->execute()) {
+                throw new RuntimeException($stmt->error);
+            }
+            $stmt->close();
+
+            try {
+                $notificaciones = new Notificacion($this->conn);
+                if ($previo > 0) {
+                    $notificaciones->retirarComentarioUtil($previo);
+                }
+                $notificaciones->notificarComentarioUtil($idComentario, $usuario);
+            } catch (Throwable $e) {
+                error_log('No se pudo crear la notificación de comentario útil: ' . $e->getMessage());
+            }
+
+            return 0;
+        }
+
+        // 0 = ok | 2, 3, 5 = ver validarUtil | 6 = ese comentario no es el util
+        public function quitarUtil(int $idComentario, int $idPublicacion, int $usuario): int {
+            $publicacion = $this->validarUtil($idPublicacion, $usuario);
+            if (!is_array($publicacion)) {
+                return $publicacion;
+            }
+
+            if ((int)($publicacion['id_comentario_util'] ?? 0) !== $idComentario) {
+                return 6;
+            }
+
+            $stmt = $this->conn->prepare("UPDATE publicaciones SET id_comentario_util = NULL WHERE id_publicacion = ?");
+            $stmt->bind_param("i", $idPublicacion);
+            if (!$stmt->execute()) {
+                throw new RuntimeException($stmt->error);
+            }
+            $stmt->close();
+
+            try {
+                (new Notificacion($this->conn))->retirarComentarioUtil($idComentario);
+            } catch (Throwable $e) {
+                error_log('No se pudo retirar la notificación de comentario útil: ' . $e->getMessage());
+            }
+
+            return 0;
         }
     }

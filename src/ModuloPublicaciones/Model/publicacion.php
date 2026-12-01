@@ -125,7 +125,9 @@
 
             (SELECT a.nombre_archivo FROM archivos_publicaciones a WHERE a.id_publicacion = p.id_publicacion ORDER BY a.id_archivo ASC LIMIT 1 OFFSET 1) AS archivo_2_nombre,
 
-            (SELECT a.nombre_archivo FROM archivos_publicaciones a WHERE a.id_publicacion = p.id_publicacion ORDER BY a.id_archivo ASC LIMIT 1 OFFSET 2) AS archivo_3_nombre
+            (SELECT a.nombre_archivo FROM archivos_publicaciones a WHERE a.id_publicacion = p.id_publicacion ORDER BY a.id_archivo ASC LIMIT 1 OFFSET 2) AS archivo_3_nombre,
+
+            p.id_comentario_util
 
             FROM publicaciones p
             INNER JOIN usuarios u ON u.id_usuario = p.id_usuario
@@ -841,7 +843,7 @@
 
         //Permisos para mostrar u ocultar botones en el detalle
         public function permisosSobre(int $id, ?int $usuario): array {
-            $sin = ['puede_editar' => false, 'puede_eliminar' => false];
+            $sin = ['puede_editar' => false, 'puede_eliminar' => false, 'puede_cambiar_estado' => false];
             if ($usuario === null) {
                 return $sin;
             }
@@ -866,6 +868,7 @@
             return [
                 'puede_editar'   => $esDueno && $this->dentroDeVentanaEdicion($fila['fecha']),
                 'puede_eliminar' => $esDueno || $rol === 'ADMINISTRADOR',
+                'puede_cambiar_estado' => $esDueno,
             ];
         }
 
@@ -1217,7 +1220,23 @@
                 return $validacion;
             }
 
-            $sql = "UPDATE publicaciones SET estado = ? WHERE id_publicacion = ?";
+            //Util vigente
+            $util = 0;
+            if ($estado === 'SINRESOLVER') {
+                $stmt = $this->conn->prepare("SELECT id_comentario_util FROM publicaciones WHERE id_publicacion = ?");
+                if ($stmt === false) {
+                    throw new RuntimeException($this->conn->error);
+                }
+                $stmt->bind_param("i", $id);
+                $stmt->execute();
+                $util = (int)($stmt->get_result()->fetch_assoc()['id_comentario_util'] ?? 0);
+                $stmt->close();
+            }
+
+            //Reabrir limpia el comentario util: util fijado implica resuelta
+            $sql = $estado === 'SINRESOLVER'
+                ? "UPDATE publicaciones SET estado = ?, id_comentario_util = NULL WHERE id_publicacion = ?"
+                : "UPDATE publicaciones SET estado = ? WHERE id_publicacion = ?";
             $stmt = $this->conn->prepare($sql);
             if ($stmt === false) {
                 throw new RuntimeException($this->conn->error);
@@ -1227,6 +1246,14 @@
                 throw new RuntimeException($stmt->error);
             }
             $stmt->close();
+
+            if ($util > 0) {
+                try {
+                    (new Notificacion($this->conn))->retirarComentarioUtil($util);
+                } catch (Throwable $e) {
+                    error_log('No se pudo retirar la notificación de comentario útil: ' . $e->getMessage());
+                }
+            }
 
             return 0;
         }
